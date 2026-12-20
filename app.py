@@ -171,7 +171,7 @@ st.title("📊 Painel de Performance Pós-Evento")
 st.caption("Cruzamento automatizado por evento (Solicitação de Reserva + Forms + Financeiro) • Sessão temporária")
 
 # --- BLOCO DE UPLOAD EM 3 COLUNAS ---
-st.subheader("1. Base de Dados dos Eventos")
+st.subheader("Base de Dados dos Eventos")
 
 if "lista_doc1" not in st.session_state:
     st.session_state.lista_doc1 = {}
