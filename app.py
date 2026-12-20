@@ -239,8 +239,8 @@ st.divider()
 if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_container_width=True):
     if not api_key:
         st.error("Insira sua API Key do Gemini na barra lateral.")
-    elif not doc1_files or doc2_file is None:
-        st.warning("Anexe pelo menos os Contratos (Coluna 1) e a Planilha do Forms (Coluna 2) para continuar.")
+    elif not doc1_files and doc2_file is None and doc3_file is None:
+            st.warning("Anexe pelo menos um arquivo (Contratos, Forms ou Planilha Financeira) para continuar.")
     else:
         with st.spinner("Processando dados e gerando análise..."):
             try:
@@ -291,17 +291,18 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                             "saldo": round(rec - custo_tot, 2)
                         }
 
-                texto_doc1 = mascarar_dados_pessoais(extrair_texto_lista(doc1_files))
-                texto_doc2 = mascarar_dados_pessoais(extrair_texto_planilha_unica(doc2_file))
+                texto_doc1 = mascarar_dados_pessoais(extrair_texto_lista(doc1_files)) if doc1_files else "Nenhum contrato enviado."
+                texto_doc2 = mascarar_dados_pessoais(extrair_texto_planilha_unica(doc2_file)) if doc2_file is not None else "Nenhuma planilha do Forms enviada."
                 texto_doc3 = mascarar_dados_pessoais(extrair_texto_planilha_unica(doc3_file)) if tem_financeiro else "Nenhuma planilha financeira enviada."
 
                 prompt = f"""
                 Você é um analista sênior de operações e finanças de eventos.
-                Analise APENAS os {len(doc1_files)} contrato(s) anexado(s) na FONTE 1 e busque nas planilhas abaixo SOMENTE as linhas referentes a esse(s) {len(doc1_files)} evento(s).
+   Analise {'APENAS os ' + str(len(doc1_files)) + ' contrato(s) anexado(s) na FONTE 1 e busque nas planilhas abaixo SOMENTE as linhas referentes a eles.' if doc1_files else 'TODOS os eventos listados na planilha financeira/Forms enviada abaixo.'}
 
-                Regras obrigatórias:
-                - A lista 'eventos' DEVE conter EXATAMENTE {len(doc1_files)} item(ns), correspondente(s) ao(s) contrato(s) na FONTE 1. Ignore completamente todos os outros eventos das planilhas.
-                - Use exatamente o nome oficial do evento conforme consta nos contratos.
+Regras obrigatórias:
+- {'A lista eventos DEVE conter EXATAMENTE ' + str(len(doc1_files)) + ' item(ns), correspondente(s) ao(s) contrato(s) na FONTE 1. Ignore outros eventos.' if doc1_files else 'Inclua na lista eventos TODOS os eventos presentes na planilha financeira/Forms enviada.'}
+- Use exatamente o nome oficial do evento conforme consta nos documentos.
+
                 - Se a FONTE 3 informar que nenhuma planilha financeira foi enviada, preencha os valores financeiros com 0.0.
                 - PROIBIDO citar valores monetários em R$ ou porcentagens no 'resumo_executivo' e no 'diagnostico_financeiro'. Faça uma análise estritamente qualitativa.
                 - Em 'problemas_identificados' e 'acoes_recomendadas', baseie-se ESTRITAMENTE nos fatos concretos relatados (atrasos, falhas de equipamentos, notas baixas e custos reais).
@@ -331,7 +332,8 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                 rel = RelatorioGerencial.model_validate_json(response.text)
 
                 # Trava de segurança: limita exatamente à quantidade de contratos anexados
-                rel.eventos = rel.eventos[:len(doc1_files)]
+                if doc1_files:
+                    rel.eventos = rel.eventos[:len(doc1_files)]
 
                 for ev in rel.eventos:
                     if tem_financeiro:
