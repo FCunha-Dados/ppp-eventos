@@ -101,6 +101,9 @@ def mascarar_dados_pessoais(texto: str) -> str:
     texto = re.sub(r'\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b', '[CNPJ_OCULTO]', texto)
     texto = re.sub(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', '[EMAIL_OCULTO]', texto)
     texto = re.sub(r'\(?\d{2}\)?\s*9?\d{4}-?\d{4}', '[TELEFONE_OCULTO]', texto)
+    texto = re.sub(r'\b\d{1,2}\.?\d{3}\.?\d{3}-?[0-9Xx]\b', '[RG_OCULTO]', texto)
+    texto = re.sub(r'\b\d{11}\b', '[CPF_OCULTO]', texto)
+    texto = re.sub(r'(?i)(ag[eê]ncia|conta|pix|banco)\s*[:\-]?\s*[a-zA-Z0-9.\-/@]+', r'\1: [DADO_BANCARIO_OCULTO]', texto)
     return texto
 
 def gerar_excel_bytes(abas: dict) -> bytes:
@@ -427,7 +430,7 @@ if "ultimo_relatorio" in st.session_state:
             color=alt.Color("Indicador:N", title=None, legend=alt.Legend(orient="top")),
             tooltip=["nome_evento", "Indicador", "Nota"]
         )
-        text_qual = base_qual.mark_text(align="left", dx=5, ).encode(
+        text_qual = base_qual.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
             text="Nota:Q"
         )
         st.altair_chart((bar_qual + text_qual).properties(height=300), use_container_width=True)
@@ -442,7 +445,7 @@ if "ultimo_relatorio" in st.session_state:
             color=alt.Color("classificacao_nps:N", title="Perfil NPS", legend=alt.Legend(orient="top")),
             tooltip=["nome_evento", "nps_nota", "classificacao_nps"]
         )
-        text_nps = base_nps.mark_text(align="left", dx=5, ).encode(
+        text_nps = base_nps.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
             text="nps_nota:Q"
         )
         st.altair_chart((bar_nps + text_nps).properties(height=300), use_container_width=True)
@@ -473,7 +476,7 @@ if "ultimo_relatorio" in st.session_state:
                 color=alt.Color("Tipo:N", title=None, legend=alt.Legend(orient="top")),
                 tooltip=["nome_evento", "Tipo", "Texto"]
             )
-            text_fin_ev = base_fin_ev.mark_text(align="left", dx=5, ).encode(
+            text_fin_ev = base_fin_ev.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
                 text="Texto:N"
             )
             st.altair_chart((bar_fin_ev + text_fin_ev).properties(height=300), use_container_width=True)
@@ -498,7 +501,7 @@ if "ultimo_relatorio" in st.session_state:
                 color=alt.Color("Insumo:N", legend=None),
                 tooltip=["Insumo", "Texto"]
             )
-            text_ins = base_ins.mark_text(align="left", dx=5, ).encode(
+            text_ins = base_ins.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
                 text="Texto:N"
             )
             st.altair_chart((bar_ins + text_ins).properties(height=300), use_container_width=True)
