@@ -158,6 +158,11 @@ with st.sidebar:
         type="password",
         help="A chave fica apenas na memória desta aba e é apagada ao atualizar ou fechar."
     )
+    st.link_button(
+        "🔗 Gerar API Key Gratuita (Google AI Studio)",
+        "".join(["https://", "aistudio", ".google.com", "/api-keys"]),
+        use_container_width=True
+    )
     modelo_escolhido = "gemini-3.5-flash-lite"
 
     st.info("🔒 Privacidade LGPD: CPFs, CNPJs, e-mails e telefones são mascarados automaticamente antes do envio à IA, e nenhum dado fica salvo após fechar a aba.")
