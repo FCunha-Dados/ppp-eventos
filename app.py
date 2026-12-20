@@ -272,6 +272,8 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                                     raw_val = raw_val.replace(".", "").replace(",", ".")
                                 elif "," in raw_val:
                                     raw_val = raw_val.replace(",", ".")
+                                elif re.match(r"^\d{1,3}(\.\d{3})+$", raw_val):
+                                    raw_val = raw_val.replace(".", "")
                                 val = pd.to_numeric(raw_val, errors="coerce")
                                 return float(val) if pd.notna(val) else 0.0
                         return 0.0
