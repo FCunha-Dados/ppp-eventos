@@ -146,13 +146,7 @@ def aviso_modelo_padrao():
         "Para evitar cálculos zerados ou incorretos, baixe e utilize o **Modelo de Planilha Financeira (.xlsx)** "
         "disponível na Coluna 3."
     )
-    st.download_button(
-        label="📥 Baixar Modelo Padrão Agora (.xlsx)",
-        data=gerar_modelo_financeiro_bytes(),
-        file_name="Modelo_Planilha_Financeira_Mensal.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        use_container_width=True
-    )
+
 
 # ==========================================
 # 3. INTERFACE DO USUÁRIO
