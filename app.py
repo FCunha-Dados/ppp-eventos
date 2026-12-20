@@ -179,7 +179,7 @@ if "lista_doc1" not in st.session_state:
 col_d1, col_d2, col_d3 = st.columns(3)
 
 with col_d1:
-    st.markdown("##### 📄 1.Solicitação de Reserva(Pré-Evento)")
+    st.markdown("##### 📄 1. Solicitação de Reserva (Pré-Evento)")
     st.caption("Envie 1 ou mais formulários de reserva.")
     if "uploader_key" not in st.session_state:
         st.session_state.uploader_key = 0
