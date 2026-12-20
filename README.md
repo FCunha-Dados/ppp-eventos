@@ -7,7 +7,7 @@ Aplicação web desenvolvida em Python e Streamlit para automatizar o fechamento
 ---
 
 ## 🎯 Contexto e Problema Resolvido
-Idealizado a partir de uma demanda real vivenciada na gestão administrativa do auditório da faculdade de Direito da UFBA, o sistema elimina o cruzamento manual entre contratos de cessão de espaço, pesquisas de satisfação pós-evento e planilhas de controle de custos operacionais.
+Idealizado a partir de uma demanda real vivenciada no meu estágio na Contabilidade e gestão do auditório da faculdade de Direito da UFBA, o sistema elimina o cruzamento manual entre contratos de cessão de espaço, pesquisas de satisfação pós-evento e planilhas de controle de custos operacionais.
 
 ## ⚙️ Funcionalidades Principais
 * **Leitura de Contratos Não Estruturados:** Extração automatizada de dados-chave (nome do evento, horário previsto e estrutura contratada) a partir de arquivos `.pdf` e `.docx`.
