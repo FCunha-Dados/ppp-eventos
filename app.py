@@ -136,6 +136,24 @@ def gerar_modelo_financeiro_bytes() -> bytes:
     ])
     return gerar_excel_bytes({"Controle_Financeiro_Mensal": df_modelo})
 
+@st.dialog("⚠️ Planilha Fora do Padrão")
+def aviso_modelo_padrao():
+    st.warning(
+        "A planilha financeira enviada não possui as colunas esperadas pelo sistema "
+        "(ex: **Nome do Evento**, **Receita (R$)**, **Água Mineral**, **Papel Higiênico**, etc.)."
+    )
+    st.write(
+        "Para evitar cálculos zerados ou incorretos, baixe e utilize o **Modelo de Planilha Financeira (.xlsx)** "
+        "disponível na Coluna 3."
+    )
+    st.download_button(
+        label="📥 Baixar Modelo Padrão Agora (.xlsx)",
+        data=gerar_modelo_financeiro_bytes(),
+        file_name="Modelo_Planilha_Financeira_Mensal.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        use_container_width=True
+    )
+
 # ==========================================
 # 3. INTERFACE DO USUÁRIO
 # ==========================================
@@ -238,6 +256,14 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                 if tem_financeiro:
                     df_fin_raw = pd.read_excel(doc3_file) if doc3_file.name.lower().endswith((".xlsx", ".xls")) else pd.read_csv(doc3_file)
                     df_fin_raw.columns = [str(c).strip() for c in df_fin_raw.columns]
+
+                    colunas_lower = [c.lower() for c in df_fin_raw.columns]
+                    tem_receita = any("receita" in c for c in colunas_lower)
+                    tem_insumos = any(p in c for c in colunas_lower for p in ["água", "agua", "papel", "limpeza", "outros"])
+
+                    if not tem_receita or not tem_insumos or len(df_fin_raw.columns) < 2:
+                        aviso_modelo_padrao()
+                        st.stop()
 
                     def pegar_num(row, palavras_chave):
                         for col in df_fin_raw.columns:
@@ -370,6 +396,10 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
 
                 st.session_state["ultimo_relatorio"] = rel
                 st.session_state["modo_financeiro"] = tem_financeiro
+
+            except st.runtime.scriptrunner.StopException:
+                raise
+ 
             except Exception as e:
                 erro_str = str(e).lower()
                 if "503" in erro_str or "unavailable" in erro_str or "high demand" in erro_str:
