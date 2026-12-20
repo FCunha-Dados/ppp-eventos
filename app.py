@@ -163,7 +163,7 @@ with st.sidebar:
     st.info("🔒 Privacidade LGPD: CPFs, CNPJs, e-mails e telefones são mascarados automaticamente antes do envio à IA, e nenhum dado fica salvo após fechar a aba.")
 
 st.title("📊 Painel de Performance Pós-Evento")
-st.caption("Cruzamento automatizado por evento (Contratos + Forms + Financeiro) • Sessão temporária")
+st.caption("Cruzamento automatizado por evento (Solicitação de Reserva + Forms + Financeiro) • Sessão temporária")
 
 # --- BLOCO DE UPLOAD EM 3 COLUNAS ---
 st.subheader("1. Base de Dados dos Eventos")
@@ -174,8 +174,8 @@ if "lista_doc1" not in st.session_state:
 col_d1, col_d2, col_d3 = st.columns(3)
 
 with col_d1:
-    st.markdown("##### 📄 1. Contratos (Pré-Evento)")
-    st.caption("Envie 1 ou mais arquivos de reserva/contratação.")
+    st.markdown("##### 📄 1. Solicitação de Reserva")
+    st.caption("Envie 1 ou mais formulários de reserva.")
     if "uploader_key" not in st.session_state:
         st.session_state.uploader_key = 0
 
