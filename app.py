@@ -179,14 +179,14 @@ def calcular_forms_pandas(uploaded_file) -> dict:
     col_com = achar_col(["funcionou muito bem", "melhorar", "comentário", "feedback"])
 
     res = {}
-    for chave, grupo in df.groupby(df[col_ev].astype(str).str.strip().str.lower()):
+    for chave, grupo in df.groupby(df[col_ev].astype(str).str.strip().str.rstrip(".").str.lower()):
         if not chave or chave == "nan":
             continue
         status_pont = str(grupo[col_pont].mode().iloc[0]) if col_pont and not grupo[col_pont].mode().empty else "Não informado"
-        pontual = "no horário" in status_pont.lower() or "sim" in status_pont.lower()
+        pontual = ("no horário" in status_pont.lower() or status_pont.lower().startswith("sim")) and "atraso" not in status_pont.lower()
 
         status_est = str(grupo[col_equip].mode().iloc[0]) if col_equip and not grupo[col_equip].mode().empty else "Não informado"
-        conforme = "conforme" in status_est.lower() and "parcial" not in status_est.lower()
+        conforme = (status_est.lower().startswith("sim") or "conforme" in status_est.lower()) and "parcial" not in status_est.lower()
 
         n_est = round(float(pd.to_numeric(grupo[col_est], errors="coerce").mean()), 1) if col_est else 0.0
         n_eqp = round(float(pd.to_numeric(grupo[col_eqp], errors="coerce").mean()), 1) if col_eqp else 0.0
@@ -354,7 +354,7 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                         limp = pegar_num(row, ["limpeza"])
                         outros = pegar_num(row, ["outros"])
                         custo_tot = round(agua + papel + limp + outros, 2)
-                        mapa_financeiro[nome_ev.lower()] = {
+                        mapa_financeiro[nome_ev.rstrip(".").lower()] = {
                             "receita": round(rec, 2),
                             "agua": round(agua, 2),
                             "papel": round(papel, 2),
