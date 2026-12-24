@@ -245,8 +245,7 @@ with st.sidebar:
 
 st.title("📊 Painel de Performance Pós-Evento")
 st.caption("Cruzamento automatizado por evento (Solicitação de Reserva + Forms + Financeiro) • Sessão temporária")
-st.info("📌 **Nota:** Ferramenta desenvolvida sob medida para automatizar o fluxo padrão de gestão de auditório (Solicitação de Reserva + Pesquisa Pós-Evento + Planilha Financeira).")
-
+st.info("📌 **Nota:** Sistema desenvolvido sob medida para automatizar a rotina operacional e financeira de gestão de auditórios, utilizando os templates padrão de solicitação de reserva, pesquisa pós-evento e controle de insumos da operação.")
 
 # --- BLOCO DE UPLOAD EM 3 COLUNAS ---
 st.subheader("Base de Dados dos Eventos")
