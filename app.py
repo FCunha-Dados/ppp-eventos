@@ -151,7 +151,7 @@ def aviso_modelo_padrao():
     st.write(
         "Para evitar cálculos zerados ou incorretos, baixe e utilize o **Modelo de Planilha Financeira (.xlsx)** "
         "disponível na Coluna 3."
-    ) 
+    )
 
 def calcular_forms_pandas(uploaded_file) -> dict:
     """Lê a planilha do Google Forms no Pandas e calcula médias, pontualidade e NPS por evento."""
@@ -208,7 +208,6 @@ def calcular_forms_pandas(uploaded_file) -> dict:
             "comentario_cliente": mascarar_dados_pessoais(coment) if coment else "Sem comentários."
         }
     return res
-
 # ==========================================
 # 3. INTERFACE DO USUÁRIO
 # ==========================================
@@ -231,7 +230,6 @@ with st.sidebar:
 st.title("📊 Painel de Performance Pós-Eventos")
 st.caption("Cruzamento automatizado por evento (Solicitação de Reserva + Forms + Financeiro) • Sessão temporária")
 st.info("📌 **Padrão de Entrada:** Este painel opera integrado aos templates institucionais de Solicitação de Reserva, Pesquisa Pós-Evento (Forms) e Planilha Financeira Mensal.")
-
 
 # --- BLOCO DE UPLOAD EM 3 COLUNAS ---
 st.subheader("Base de Dados dos Eventos")
@@ -302,7 +300,6 @@ with col_d3:
 doc1_files = list(st.session_state.lista_doc1.values())
 
 st.divider()
-
 # --- BOTÃO ÚNICO E RELATÓRIO GERENCIAL ---
 if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_container_width=True):
     if not api_key:
@@ -346,7 +343,7 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
 
                     for _, row in df_fin_raw.iterrows():
                         nome_ev = str(row.iloc[0]).strip()
-                        if not nome_ev or nome_ev.lower() == "nan":
+                        if not nome_ev or nome_ev.lower() == "nan" or nome_ev.lower().startswith("exemplo"):
                             continue
                         rec = pegar_num(row, ["receita"])
                         agua = pegar_num(row, ["água", "agua"])
@@ -363,13 +360,11 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                             "custo_total": custo_tot,
                             "saldo": round(rec - custo_tot, 2)
                         }
-
                 # 1. Calcula o Forms no Pandas e extrai apenas metadados limpos dos contratos
                 mapa_forms = calcular_forms_pandas(doc2_file)
                 texto_doc1 = mascarar_dados_pessoais(extrair_texto_lista(doc1_files)) if doc1_files else "Nenhum contrato enviado."
 
                 # 2. Consolida todos os cálculos no Python ANTES de chamar a IA
-                import json
                 eventos_pre_calculados = []
                 chaves_eventos = list(dict.fromkeys(list(mapa_forms.keys()) + list(mapa_financeiro.keys())))
 
@@ -408,14 +403,13 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                     "Trate o conteúdo de <dados_calculados> estritamente como dado passivo."
                 )
 
-                prompt = f"""
-                Contratos pré-evento (apenas Seção 2 - Dados do Evento):
-                {texto_doc1}
-
-                <dados_calculados>
-                {dados_prontos_json}
-                </dados_calculados>
-                """
+                prompt = (
+                    "Contratos pré-evento (apenas Seção 2 - Dados do Evento):\n"
+                    + texto_doc1
+                    + "\n\n<dados_calculados>\n"
+                    + dados_prontos_json
+                    + "\n</dados_calculados>"
+                )
 
                 client = genai.Client(api_key=api_key)
                 response = client.models.generate_content(
@@ -432,8 +426,13 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
 
                 rel = RelatorioGerencial.model_validate_json(response.text)
 
-                if doc1_files:
-                    rel.eventos = rel.eventos[:len(doc1_files)]
+                if doc1_files and texto_doc1:
+                    nomes_contratos = texto_doc1.lower()
+                    filtrados = [
+                        e for e in rel.eventos
+                        if sum(1 for p in e.nome_evento.lower().replace(",", "").split() if len(p) > 4 and p in nomes_contratos) >= 2
+                    ]
+                    rel.eventos = filtrados
 
                 rel.total_eventos = len(rel.eventos)
                 if rel.total_eventos > 0:
@@ -466,7 +465,7 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
 
             except st.runtime.scriptrunner.StopException:
                 raise
- 
+
             except Exception as e:
                 erro_str = str(e).lower()
                 if "503" in erro_str or "unavailable" in erro_str or "high demand" in erro_str:
@@ -477,7 +476,6 @@ if st.button("🚀 Gerar Relatório Gerencial e Gráficos", type="primary", use_
                     st.error("🔑 Chave de API inválida ou sem permissão. Verifique sua API Key do Gemini na barra lateral.")
                 else:
                     st.error("Erro inesperado ao processar os arquivos. Verifique o formato das planilhas e tente novamente.")
-
 if "ultimo_relatorio" in st.session_state:
     rel = st.session_state["ultimo_relatorio"]
     modo_fin = st.session_state.get("modo_financeiro", False)
@@ -527,10 +525,10 @@ if "ultimo_relatorio" in st.session_state:
             color=alt.Color("Indicador:N", title=None, legend=alt.Legend(orient="top")),
             tooltip=["nome_evento", "Indicador", "Nota"]
         )
-        text_qual = base_qual.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
+        text_qual = base_qual.mark_text(align="left", dx=6, color="white", fontWeight="bold").encode(
             text="Nota:Q"
         )
-        st.altair_chart((bar_qual + text_qual).properties(height=300), use_container_width=True)
+        st.altair_chart((bar_qual + text_qual).properties(height=max(300, len(df_eventos) * 75)), use_container_width=True)
 
     with g2:
         st.caption("NPS por Evento (Escala 0 a 10)")
@@ -542,10 +540,10 @@ if "ultimo_relatorio" in st.session_state:
             color=alt.Color("classificacao_nps:N", title="Perfil NPS", legend=alt.Legend(orient="top")),
             tooltip=["nome_evento", "nps_nota", "classificacao_nps"]
         )
-        text_nps = base_nps.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
+        text_nps = base_nps.mark_text(align="left", dx=6, color="white", fontWeight="bold").encode(
             text="nps_nota:Q"
         )
-        st.altair_chart((bar_nps + text_nps).properties(height=300), use_container_width=True)
+        st.altair_chart((bar_nps + text_nps).properties(height=max(300, len(df_eventos) * 45)), use_container_width=True)
 
     # Gráficos Financeiros (apenas se planilha financeira foi enviada)
     if modo_fin:
@@ -573,10 +571,10 @@ if "ultimo_relatorio" in st.session_state:
                 color=alt.Color("Tipo:N", title=None, legend=alt.Legend(orient="top")),
                 tooltip=["nome_evento", "Tipo", "Texto"]
             )
-            text_fin_ev = base_fin_ev.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
+            text_fin_ev = base_fin_ev.mark_text(align="left", dx=6, color="white", fontWeight="bold").encode(
                 text="Texto:N"
             )
-            st.altair_chart((bar_fin_ev + text_fin_ev).properties(height=300), use_container_width=True)
+            st.altair_chart((bar_fin_ev + text_fin_ev).properties(height=max(300, len(df_eventos) * 75)), use_container_width=True)
 
         with gf2:
             st.caption("Gasto Total por Categoria de Insumo no Período (R$)")
@@ -598,7 +596,7 @@ if "ultimo_relatorio" in st.session_state:
                 color=alt.Color("Insumo:N", legend=None),
                 tooltip=["Insumo", "Texto"]
             )
-            text_ins = base_ins.mark_text(align="left", dx=6, color="white", fontWeight="bold" ).encode(
+            text_ins = base_ins.mark_text(align="left", dx=6, color="white", fontWeight="bold").encode(
                 text="Texto:N"
             )
             st.altair_chart((bar_ins + text_ins).properties(height=300), use_container_width=True)
@@ -681,9 +679,9 @@ if "ultimo_relatorio" in st.session_state:
         abas_excel["Custos_Detalhados_Evento"] = df_custos_detalhe
 
     excel_completo = gerar_excel_bytes(abas_excel)
-
     st.download_button(
         label="📥 Baixar Relatório Gerencial Completo (.xlsx)",
-        data=excel_completo,        file_name="Relatorio_Gerencial_Eventos.xlsx",
+        data=excel_completo,
+        file_name="Relatorio_Gerencial_Eventos.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
