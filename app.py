@@ -243,9 +243,10 @@ with st.sidebar:
 
     st.info("🔒 Privacidade LGPD: CPFs, CNPJs, e-mails e telefones são mascarados automaticamente antes do envio à IA, e nenhum dado fica salvo após fechar a aba.")
 
-st.title("📊 Painel de Performance Pós-Evento")
+st.title("📊 Painel de Performance Pós-Eventos")
 st.caption("Cruzamento automatizado por evento (Solicitação de Reserva + Forms + Financeiro) • Sessão temporária")
-st.info("📌 **Nota:** Sistema desenvolvido sob medida para automatizar a rotina operacional e financeira de gestão de auditórios, utilizando os templates padrão de solicitação de reserva, pesquisa pós-evento e controle de insumos da operação.")
+st.info("📌 **Padrão de Entrada:** Este painel opera integrado aos templates institucionais de Solicitação de Reserva, Pesquisa Pós-Evento (Forms) e Planilha Financeira Mensal.")
+
 
 # --- BLOCO DE UPLOAD EM 3 COLUNAS ---
 st.subheader("Base de Dados dos Eventos")
