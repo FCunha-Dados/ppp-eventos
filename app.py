@@ -1,4 +1,5 @@
 import io
+import json
 import re
 import altair as alt
 import pandas as pd
@@ -92,22 +93,6 @@ def extrair_texto_lista(lista_arquivos) -> str:
 
         textos.append(f"--- Arquivo: {uploaded_file.name} ---\n{conteudo}")
     return "\n\n".join(textos)
-
-    return "\n\n".join(textos)
-
-def extrair_texto_planilha_unica(uploaded_file) -> str:
-    if uploaded_file is None:
-        return ""
-    nome = uploaded_file.name.lower()
-    if nome.endswith(".csv"):
-        return uploaded_file.getvalue().decode("utf-8", errors="ignore")
-    elif nome.endswith((".xlsx", ".xls")):
-        excel_dict = pd.read_excel(uploaded_file, sheet_name=None)
-        partes_excel = []
-        for aba, df_aba in excel_dict.items():
-            partes_excel.append(f"[Aba: {aba}]\n{df_aba.to_csv(index=False)}")
-        return "\n".join(partes_excel)
-    return ""
 
 def mascarar_dados_pessoais(texto: str) -> str:
     if not texto:
