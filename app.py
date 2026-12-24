@@ -171,7 +171,7 @@ def calcular_forms_pandas(uploaded_file) -> dict:
         return {}
 
     col_pont = achar_col(["horário contratado", "horário", "pontualidade"])
-    col_equip = achar_col(["equipamentos e serviços", "funcionando", "estrutura"])
+    col_equip = achar_col(["disponíveis e funcionando", "equipamentos e serviços", "combinados antes"])
     col_est = achar_col(["qualidade da estrutura", "nota estrutura"])
     col_eqp = achar_col(["equipe técnica", "suporte"])
     col_sat = achar_col(["nota geral", "satisfação"])
